@@ -11,8 +11,8 @@ on:
 
 # Releases need permissions to read and write the repository contents.
 # GitHub considers creating releases and uploading assets as writing contents.
-permissions:
-  contents: write
+# Write access is granted only to the goreleaser job; validation is read-only.
+permissions: {}
 
 concurrency:
   group: release
@@ -22,6 +22,8 @@ jobs:
   validate:
     name: Validate release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,7 +31,7 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: "tools/go.mod"
-          cache: true
+          cache: false
           cache-dependency-path: tools/go.sum
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -43,10 +45,19 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: latest
+      - name: Run acceptance tests
+        env:
+          LANGFUSE_EE_LICENSE_KEY: ${{ secrets.LANGFUSE_EE_LICENSE_KEY }}
+        run: make testacc
+      - name: Teardown test environment
+        if: always()
+        run: make test-teardown
 
   goreleaser:
     needs: validate
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
