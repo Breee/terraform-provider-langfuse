@@ -1,13 +1,30 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "docker:pinDigests", ":semanticCommitsDisabled"],
   "baseBranches": ["main"],
   "labels": ["dependencies"],
   "timezone": "Europe/Berlin",
   "schedule": ["before 5am on Monday"],
+  "minimumReleaseAge": "3 days",
+  "dependencyDashboard": true,
   "prConcurrentLimit": 5,
   "postUpdateOptions": ["gomodTidy"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
   "packageRules": [
+    {
+      "description": "Automerge minor, patch, digest, and pin updates once required checks pass; majors stay manual",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Enable all indirect Go module updates, including transitive security fixes",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["indirect"],
+      "enabled": true
+    },
     {
       "description": "Group all Go modules, including tool modules and Go toolchain versions",
       "matchManagers": ["gomod"],
@@ -32,6 +49,16 @@
       "description": "Group Terraform CLI version updates",
       "matchManagers": ["terraform-version"],
       "groupName": "Terraform CLI"
+    },
+    {
+      "description": "Temporarily disable all Terraform CLI, provider, and module updates (supply-chain concern: stolen HashiCorp release keys). Remove once re-reviewed.",
+      "matchManagers": ["terraform", "terraform-version"],
+      "enabled": false
+    },
+    {
+      "description": "Temporarily disable all HashiCorp-owned packages in any manager (GitHub Actions, Go modules, containers). Remove once re-reviewed.",
+      "matchPackageNames": ["hashicorp/**", "github.com/hashicorp/**", "registry.terraform.io/hashicorp/**"],
+      "enabled": false
     }
   ]
 }
