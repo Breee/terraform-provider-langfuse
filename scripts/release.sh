@@ -26,6 +26,9 @@ latest_tag() {
 next_version() {
   local unreleased bump tag major minor patch
   unreleased="$(section Unreleased)"
+  if ! grep -q '^- ' <<<"$unreleased"; then
+    return 0
+  fi
   if grep -q '^### Breaking' <<<"$unreleased"; then
     bump=major
   elif grep -Eq '^### (Added|Changed|Deprecated|Removed)' <<<"$unreleased"; then
@@ -41,7 +44,10 @@ next_version() {
     echo "v0.1.0"
     return 0
   fi
-  [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]
+  [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || {
+    echo "Latest tag '$tag' is not vMAJOR.MINOR.PATCH." >&2
+    exit 1
+  }
   major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
   if [[ "$bump" == major && "$major" == 0 ]]; then
     bump=minor
@@ -77,12 +83,14 @@ notes() {
   sed -e '/./,$!d' <<<"$body"
 }
 
+usage() {
+  echo "usage: $0 next-version | cut VERSION DATE | notes VERSION" >&2
+  exit 2
+}
+
 case "${1:-}" in
   next-version) next_version ;;
-  cut) cut_version "$2" "$3" ;;
-  notes) notes "$2" ;;
-  *)
-    echo "usage: $0 next-version | cut VERSION DATE | notes VERSION" >&2
-    exit 2
-    ;;
+  cut) [[ $# -eq 3 ]] || usage; cut_version "$2" "$3" ;;
+  notes) [[ $# -eq 2 ]] || usage; notes "$2" ;;
+  *) usage ;;
 esac

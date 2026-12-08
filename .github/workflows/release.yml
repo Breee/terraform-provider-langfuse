@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Validates the commit before the changelog is cut; the release commit only changes CHANGELOG.md.
   validate:
     name: Validate release
     runs-on: ubuntu-latest
@@ -52,6 +53,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Scheduled and dispatched releases are always cut from main.
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
           fetch-depth: 0
           persist-credentials: true
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -86,7 +89,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qam "chore(release): $next_tag"
           git tag -a "$next_tag" -m "$next_tag"
-          git push origin HEAD:main "$next_tag"
+          git push --atomic origin HEAD:main "$next_tag"
           echo "tag=$next_tag" >> "$GITHUB_OUTPUT"
       - name: Write release notes
         if: steps.version.outputs.tag != ''
@@ -104,7 +107,7 @@ jobs:
         uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
         if: steps.version.outputs.tag != ''
         with:
-          args: release --clean --release-notes ${{ runner.temp }}/release-notes.md
+          args: release --clean --release-notes "${{ runner.temp }}/release-notes.md"
         env:
           # GitHub sets the GITHUB_TOKEN secret automatically.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

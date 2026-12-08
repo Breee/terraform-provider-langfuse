@@ -62,6 +62,10 @@ func TestReleaseNextVersion(t *testing.T) {
 		{"security is patch", "\n### Security\n\n- x\n", "v1.2.4", []string{"v1.2.3"}},
 		{"feature is minor", "\n### Added\n\n- x\n\n### Fixed\n\n- y\n", "v1.3.0", []string{"v1.2.3"}},
 		{"changed is minor", "\n### Changed\n\n- x\n", "v1.3.0", []string{"v1.2.3"}},
+		{"deprecated is minor", "\n### Deprecated\n\n- x\n", "v1.3.0", []string{"v1.2.3"}},
+		{"removed is minor", "\n### Removed\n\n- x\n", "v1.3.0", []string{"v1.2.3"}},
+		{"heading without entries", "\n### Fixed\n\n", "", []string{"v1.2.3"}},
+		{"crlf line endings", "\r\n### Fixed\r\n\r\n- x\r\n", "v1.2.4", []string{"v1.2.3"}},
 		{"breaking is major", "\n### Breaking\n\n- x\n", "v2.0.0", []string{"v1.2.3"}},
 		{"breaking is minor before 1.0", "\n### Breaking\n\n- x\n", "v0.2.0", []string{"v0.1.0"}},
 		{"ignores prerelease tags", "\n### Fixed\n\n- x\n", "v1.2.4", []string{"v1.2.3", "v2.0.0-rc.1"}},
@@ -108,6 +112,19 @@ func TestReleaseCutAndNotes(t *testing.T) {
 	}
 	if next, _ := releaseScript(t, dir, "next-version"); next != "" {
 		t.Fatalf("nothing is left to release after cut, got %q", next)
+	}
+	similar := strings.Replace(changelog, "## [0.1.0]", "## [0.2.0-rc.1] - 2026-02-01\n\n- rc\n\n## [0.2.10] - 2026-03-01\n\n- later\n\n## [0.1.0]", 1)
+	if err := os.WriteFile(filepath.Join(dir, "CHANGELOG.md"), []byte(similar), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := releaseScript(t, dir, "notes", "v0.2.0"); err == nil {
+		t.Fatal("notes must not match 0.2.0-rc.1 or 0.2.10 for 0.2.0")
+	}
+	if _, err := releaseScript(t, dir, "cut", "v0.2.0"); err == nil {
+		t.Fatal("cut without a date must fail with usage")
+	}
+	if _, err := releaseScript(t, dir, "cut", "v0.2.0", "2026-12-09"); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := releaseScript(t, dir, "cut", "v0.2.0", "2026-12-09"); err == nil {
 		t.Fatal("cutting an existing version must fail")
