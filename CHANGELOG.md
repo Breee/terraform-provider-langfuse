@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `langfuse_organizations` data source: lists every organization of the
   instance with the provider's admin API key. Use it to apply the same
-  configuration to all organizations, including ones created in the UI.
+  configuration to all organizations, including ones created in the UI
+  ([#37](https://github.com/Breee/terraform-provider-langfuse/issues/37)).
 
   ```hcl
   data "langfuse_organizations" "all" {}
@@ -27,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `langfuse_organization_membership`: changing `organization_public_key` or
   `organization_private_key` now updates memberships in place instead of
   replacing them. Rotating the organization key no longer removes and re-adds
-  every member.
+  every member ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
 
   ```hcl
   resource "langfuse_organization_membership" "alice" {
@@ -46,11 +47,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `401 Invalid credentials. Confirm that you've configured the correct host.`
   The membership is now removed from state with a warning and recreated with
   the configured key on the next apply. Nobody is removed from the
-  organization. See caveat C11 in `ai-docs/caveats.md`.
+  organization. See caveat C11 in `ai-docs/caveats.md`
+  ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
 - `langfuse_organization_membership`: existing members are matched by email
   case-insensitively, as Langfuse does. A member stored as
   `Person@Example.com` and configured as `person@example.com` no longer causes
-  a failing SCIM create.
+  a failing SCIM create ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
 
 ## [0.1.0] - 2025-08-26
 
