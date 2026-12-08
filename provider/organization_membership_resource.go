@@ -64,7 +64,9 @@ func (r *organizationMembershipResource) Schema(ctx context.Context, req resourc
 		Description: "Manage a user's role in a Langfuse organization using organization-scoped credentials. " +
 			"The resource uses SCIM to create a user when necessary, which requires Enterprise support. " +
 			"Destroy removes organization membership, not the user account. Changing email replaces the resource; changing organization credentials updates it in place. " +
+			"The new credentials must belong to the same organization; to move a member to another organization, replace the resource. " +
 			"If the stored credentials are rejected (401), for example because the API key was deleted, the membership is removed from state and recreated with the configured credentials on the next apply. " +
+			"A 401 can also come from a wrong host or a proxy, and a destroy with rejected credentials leaves the member in the organization. " +
 			"Import format: user_id,organization_public_key,organization_private_key. Import credentials are stored in state. " +
 			"status and username are deprecated compatibility attributes because the API does not return them.",
 		Attributes: map[string]schema.Attribute{
@@ -276,7 +278,7 @@ func (r *organizationMembershipResource) Read(ctx context.Context, req resource.
 		}
 		if errors.Is(err, langfuse.ErrUnauthorized) {
 			resp.Diagnostics.AddWarning("Organization credentials rejected",
-				fmt.Sprintf("The stored organization credentials for %s were rejected (%v). The membership is removed from state and recreated with the configured credentials on the next apply.", state.Email.ValueString(), err))
+				fmt.Sprintf("The stored organization credentials for %s were rejected (%v). The membership is removed from state and recreated with the configured credentials on the next apply. If the API key was not deleted, check the provider host and any proxy.", state.Email.ValueString(), err))
 			resp.State.RemoveResource(ctx)
 			return
 		}

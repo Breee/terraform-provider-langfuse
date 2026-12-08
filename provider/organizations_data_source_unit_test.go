@@ -35,6 +35,14 @@ func TestOrganizationsDataSource(t *testing.T) {
 		t.Fatalf("unexpected metadata: %v", metadata)
 	}
 
+	clientFactory.AdminClient.EXPECT().ListOrganizations(gomock.Any()).Return([]*langfuse.Organization{}, nil)
+	if !readDataSource(t, d, map[string]any{}, &data) {
+		t.Fatal("empty organizations read failed")
+	}
+	if data.Organizations.IsNull() || len(data.Organizations.Elements()) != 0 {
+		t.Fatalf("no organizations must be an empty list, got %v", data.Organizations)
+	}
+
 	clientFactory.AdminClient.EXPECT().ListOrganizations(gomock.Any()).Return(nil, errors.New("denied"))
 	if readDataSource(t, d, map[string]any{}, &data) {
 		t.Fatal("expected the API error to be reported")

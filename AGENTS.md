@@ -73,8 +73,8 @@ diff:
 | MINOR | New, backwards-compatible capability | a new resource or data source; a new optional attribute; an attribute that no longer forces replacement |
 | PATCH | Backwards-compatible fixes only | a crash or wrong error fixed; a refresh that now succeeds; docs-only changes |
 
-While the version is `0.x`, breaking changes bump MINOR and everything else
-bumps PATCH, but the release notes must still mark breaking changes as
+While the version is `0.x`, breaking changes and new features bump MINOR and
+fixes bump PATCH; the release notes must still mark breaking changes as
 **Breaking**. Never ship a breaking change or a new feature as a patch
 release, including from the automated weekly release.
 
@@ -103,7 +103,7 @@ Example of a good entry:
 ### Added
 
 - `langfuse_organizations` data source: lists every organization of the
-  instance with the provider's admin API key (#40).
+  instance with the provider's admin API key (#37).
 
   ```hcl
   data "langfuse_organizations" "all" {}
@@ -119,18 +119,18 @@ Example of a good entry:
 - `langfuse_organization_membership`: changing `organization_public_key` or
   `organization_private_key` now updates memberships in place instead of
   replacing them, so rotating the organization key no longer removes and
-  re-adds every member (#41).
+  re-adds every member (#38).
 
 ### Fixed
 
 - `langfuse_organization_membership`: when the stored organization key was
   deleted in the Langfuse UI, every plan failed with
   `401 Invalid credentials`. The membership is now removed from state with a
-  warning and recreated with the configured key on the next apply (#41,
+  warning and recreated with the configured key on the next apply (#38,
   caveat C11).
 - `langfuse_organization_membership`: existing members are matched by email
   case-insensitively, so `Person@Example.com` no longer fails with a SCIM
-  conflict (#41).
+  conflict (#38).
 ````
 
 A bad entry, for contrast: `- improve membership handling`.

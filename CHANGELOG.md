@@ -28,7 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `langfuse_organization_membership`: changing `organization_public_key` or
   `organization_private_key` now updates memberships in place instead of
   replacing them. Rotating the organization key no longer removes and re-adds
-  every member ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
+  every member. The new key must belong to the same organization; to move a
+  member to another organization, replace the resource ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
 
   ```hcl
   resource "langfuse_organization_membership" "alice" {
@@ -47,8 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `401 Invalid credentials. Confirm that you've configured the correct host.`
   The membership is now removed from state with a warning and recreated with
   the configured key on the next apply. Nobody is removed from the
-  organization. See caveat C11 in `ai-docs/caveats.md`
-  ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
+  organization. See
+  [`langfuse_organization_membership`](docs/resources/organization_membership.md)
+  for the limits of this recovery ([#38](https://github.com/Breee/terraform-provider-langfuse/issues/38)).
 - `langfuse_organization_membership`: existing members are matched by email
   case-insensitively, as Langfuse does. A member stored as
   `Person@Example.com` and configured as `person@example.com` no longer causes
