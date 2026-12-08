@@ -21,6 +21,8 @@ import (
 // all Langfuse resources in the correct dependency order:
 // Organization -> Organization API Key -> Project -> Project API Key
 func TestAccLangfuseWorkflow(t *testing.T) {
+	t.Parallel()
+
 	if os.Getenv("TF_ACC") != "1" {
 		t.Skip("TF_ACC not set - skipping acceptance test")
 	}
@@ -304,6 +306,8 @@ resource "langfuse_project_api_key" "test" {
 }
 
 func TestAccLangfuseOrganizationImport(t *testing.T) {
+	t.Parallel()
+
 	if os.Getenv("TF_ACC") != "1" {
 		t.Skip("TF_ACC not set - skipping acceptance test")
 	}
@@ -473,6 +477,8 @@ resource "langfuse_project" "import_test" {
 // TestAccLangfuseProjectApiKeyNoteReplace checks that changing note plans replacement (RequiresReplace),
 // since the Langfuse API only accepts note on create.
 func TestAccLangfuseProjectApiKeyNoteReplace(t *testing.T) {
+	t.Parallel()
+
 	if os.Getenv("TF_ACC") != "1" {
 		t.Skip("TF_ACC not set - skipping acceptance test")
 	}

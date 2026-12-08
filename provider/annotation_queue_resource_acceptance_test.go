@@ -9,6 +9,8 @@ import (
 )
 
 func TestAccLangfuseAnnotationQueue(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t) + `
 resource "langfuse_score_config" "quality" {
   project_public_key = local.public_key

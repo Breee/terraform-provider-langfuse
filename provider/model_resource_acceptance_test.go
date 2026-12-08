@@ -8,6 +8,8 @@ import (
 )
 
 func TestAccLangfuseModel(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 
 	flat := func(pattern string) string {

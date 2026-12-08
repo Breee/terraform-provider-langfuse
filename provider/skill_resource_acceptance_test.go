@@ -9,6 +9,8 @@ import (
 )
 
 func TestAccLangfuseSkill(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 
 	config := func(skillName, description, attrs string) string {

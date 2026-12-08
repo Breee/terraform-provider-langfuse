@@ -8,6 +8,8 @@ import (
 )
 
 func TestAccLangfuseDatasetItem(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 
 	config := func(generated, named string) string {
