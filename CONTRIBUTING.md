@@ -87,9 +87,19 @@ examples, required arguments, and import documentation.
 ## Releases
 
 On Mondays, the release workflow validates the provider and publishes a signed
-GitHub release with GoReleaser artifacts when there are commits since the last
-stable version tag. Releases can also be started by pushing a `vMAJOR.MINOR.PATCH`
-tag. The workflow requires the repository secrets `GPG_PRIVATE_KEY` and
+GitHub release with GoReleaser artifacts when `CHANGELOG.md` has entries under
+`## [Unreleased]`. `scripts/release.sh` derives the next version from those
+entries (Semantic Versioning: **Breaking** bumps MAJOR, or MINOR while 0.x;
+**Added**, **Changed**, **Deprecated**, or **Removed** bump MINOR; only
+**Fixed** or **Security** bump PATCH), moves them under the new version
+heading, commits that to `main`, tags it, and uses the section as the release
+notes. Without entries under `[Unreleased]` there is no release.
+
+Releases can also be started manually: run the workflow with
+`workflow_dispatch`, or move `[Unreleased]` under the version heading yourself
+(`scripts/release.sh cut vX.Y.Z YYYY-MM-DD`), merge that, and push the
+`vX.Y.Z` tag; a tag without a changelog section fails. The workflow requires the
+repository secrets `GPG_PRIVATE_KEY` and
 `PASSPHRASE`; configure them in GitHub Actions settings, never in the repo.
 See `.github/workflows/release.yml` and `.goreleaser.yml`.
 
