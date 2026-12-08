@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `langfuse_organizations` data source: lists every organization of the
+  instance with the provider's admin API key. Use it to apply the same
+  configuration to all organizations, including ones created in the UI.
+
+  ```hcl
+  data "langfuse_organizations" "all" {}
+
+  resource "langfuse_organization_api_key" "per_org" {
+    for_each        = toset([for o in data.langfuse_organizations.all.organizations : o.id])
+    organization_id = each.key
+  }
+  ```
+
+### Changed
+
+- `langfuse_organization_membership`: changing `organization_public_key` or
+  `organization_private_key` now updates memberships in place instead of
+  replacing them. Rotating the organization key no longer removes and re-adds
+  every member.
+
+  ```hcl
+  resource "langfuse_organization_membership" "alice" {
+    email                    = "alice@example.com"
+    role                     = "ADMIN"
+    # A new key from a replaced langfuse_organization_api_key is an in-place update.
+    organization_public_key  = langfuse_organization_api_key.org.public_key
+    organization_private_key = langfuse_organization_api_key.org.secret_key
+  }
+  ```
+
+### Fixed
+
+- `langfuse_organization_membership`: when the stored organization key had
+  been deleted (for example in the Langfuse UI), every plan failed with
+  `401 Invalid credentials. Confirm that you've configured the correct host.`
+  The membership is now removed from state with a warning and recreated with
+  the configured key on the next apply. Nobody is removed from the
+  organization. See caveat C11 in `ai-docs/caveats.md`.
+- `langfuse_organization_membership`: existing members are matched by email
+  case-insensitively, as Langfuse does. A member stored as
+  `Person@Example.com` and configured as `person@example.com` no longer causes
+  a failing SCIM create.
+
 ## [0.1.0] - 2025-08-26
 
 ### Added
