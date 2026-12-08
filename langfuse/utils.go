@@ -2,9 +2,13 @@ package langfuse
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 )
+
+// ErrUnauthorized marks a 401 response: the credentials are invalid, for example a deleted API key.
+var ErrUnauthorized = errors.New("unauthorized")
 
 // apiResponse is implemented by every generated *Response type.
 type apiResponse interface {
@@ -15,9 +19,23 @@ type apiResponse interface {
 // payload returns the decoded success body, or an error carrying the status and raw body of any other response.
 func payload[T any](resp apiResponse, value *T) (*T, error) {
 	if value == nil {
-		return nil, fmt.Errorf("request failed with status code %d, response body: %s", resp.StatusCode(), string(resp.GetBody()))
+		return nil, &statusError{
+			status:  resp.StatusCode(),
+			message: fmt.Sprintf("request failed with status code %d, response body: %s", resp.StatusCode(), string(resp.GetBody())),
+		}
 	}
 	return value, nil
+}
+
+type statusError struct {
+	status  int
+	message string
+}
+
+func (e *statusError) Error() string { return e.message }
+
+func (e *statusError) Is(target error) bool {
+	return target == ErrUnauthorized && e.status == http.StatusUnauthorized
 }
 
 func basicAuth(publicKey, privateKey string) func(context.Context, *http.Request) error {

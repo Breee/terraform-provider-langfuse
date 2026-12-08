@@ -100,6 +100,7 @@ lifecycle limitations, and import guidance:
 | Data source | Reference |
 | --- | --- |
 | Dataset by name | [Dataset](docs/data-sources/dataset.md) |
+| All organizations (admin key) | [Organizations](docs/data-sources/organizations.md) |
 | Project of a project API key | [Project](docs/data-sources/project.md) |
 | Projects of an organization | [Projects](docs/data-sources/projects.md) |
 | Prompt version | [Prompt](docs/data-sources/prompt.md) |

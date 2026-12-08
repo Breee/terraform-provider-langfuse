@@ -63,7 +63,10 @@ func (r *organizationMembershipResource) Schema(ctx context.Context, req resourc
 	resp.Schema = schema.Schema{
 		Description: "Manage a user's role in a Langfuse organization using organization-scoped credentials. " +
 			"The resource uses SCIM to create a user when necessary, which requires Enterprise support. " +
-			"Destroy removes organization membership, not the user account. Changing email or organization credentials replaces the resource. " +
+			"Destroy removes organization membership, not the user account. Changing email replaces the resource; changing organization credentials updates it in place. " +
+			"The new credentials must belong to the same organization; to move a member to another organization, replace the resource. " +
+			"If the stored credentials are rejected (401), for example because the API key was deleted, the membership is removed from state and recreated with the configured credentials on the next apply. " +
+			"A 401 can also come from a wrong host or a proxy, and a destroy with rejected credentials leaves the member in the organization. " +
 			"Import format: user_id,organization_public_key,organization_private_key. Import credentials are stored in state. " +
 			"status and username are deprecated compatibility attributes because the API does not return them.",
 		Attributes: map[string]schema.Attribute{
@@ -107,17 +110,11 @@ func (r *organizationMembershipResource) Schema(ctx context.Context, req resourc
 				Required:    true,
 				Sensitive:   true,
 				Description: "Organization public key to authenticate the call.",
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.RequiresReplace(),
-				},
 			},
 			"organization_private_key": schema.StringAttribute{
 				Required:    true,
 				Sensitive:   true,
 				Description: "Organization private key to authenticate the call.",
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.RequiresReplace(),
-				},
 			},
 		},
 	}
@@ -161,7 +158,7 @@ func (r *organizationMembershipResource) Create(ctx context.Context, req resourc
 
 	var existingMembership *langfuse.OrganizationMembership
 	for i := range memberships {
-		if memberships[i].Email == email {
+		if strings.EqualFold(memberships[i].Email, email) {
 			existingMembership = &memberships[i]
 			break
 		}
@@ -279,6 +276,12 @@ func (r *organizationMembershipResource) Read(ctx context.Context, req resource.
 			resp.State.RemoveResource(ctx)
 			return
 		}
+		if errors.Is(err, langfuse.ErrUnauthorized) {
+			resp.Diagnostics.AddWarning("Organization credentials rejected",
+				fmt.Sprintf("The stored organization credentials for %s were rejected (%v). The membership is removed from state and recreated with the configured credentials on the next apply. If the API key was not deleted, check the provider host and any proxy.", state.Email.ValueString(), err))
+			resp.State.RemoveResource(ctx)
+			return
+		}
 		resp.Diagnostics.AddError("Error reading membership", err.Error())
 		return
 	}
@@ -325,7 +328,7 @@ func (r *organizationMembershipResource) Update(ctx context.Context, req resourc
 		return
 	}
 
-	organizationClient := r.ClientFactory.NewOrganizationClient(state.OrganizationPublicKey.ValueString(), state.OrganizationPrivateKey.ValueString())
+	organizationClient := r.ClientFactory.NewOrganizationClient(plan.OrganizationPublicKey.ValueString(), plan.OrganizationPrivateKey.ValueString())
 
 	updateRequest := &langfuse.UpdateMembershipRequest{
 		Role: role,

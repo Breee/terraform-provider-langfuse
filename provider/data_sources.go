@@ -225,6 +225,78 @@ func (d *projectsDataSource) Read(ctx context.Context, req datasource.ReadReques
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
+// --- langfuse_organizations ---
+
+func NewOrganizationsDataSource() datasource.DataSource { return &organizationsDataSource{} }
+
+// organizationsDataSource uses the provider's admin API key instead of key pairs from its configuration.
+type organizationsDataSource struct{ publicAPIDataSource }
+
+type organizationsDataSourceModel struct {
+	Organizations types.List `tfsdk:"organizations"`
+}
+
+var organizationsItemType = types.ObjectType{AttrTypes: map[string]attr.Type{
+	"id":       types.StringType,
+	"name":     types.StringType,
+	"metadata": types.MapType{ElemType: types.StringType},
+}}
+
+type organizationsItem struct {
+	ID       types.String `tfsdk:"id"`
+	Name     types.String `tfsdk:"name"`
+	Metadata types.Map    `tfsdk:"metadata"`
+}
+
+func (d *organizationsDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_organizations"
+}
+
+func (d *organizationsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+	resp.Schema = schema.Schema{
+		Description: "List all organizations of the Langfuse instance using the provider's admin API key. Requires Langfuse Enterprise.",
+		Attributes: map[string]schema.Attribute{
+			"organizations": schema.ListNestedAttribute{
+				Computed:    true,
+				Description: "The organizations of the Langfuse instance.",
+				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+					"id":   computedString("The organization ID."),
+					"name": computedString("The organization name."),
+					"metadata": schema.MapAttribute{
+						Computed:    true,
+						ElementType: types.StringType,
+						Description: "The organization metadata.",
+					},
+				}},
+			},
+		},
+	}
+}
+
+func (d *organizationsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
+	orgs, err := d.ClientFactory.NewAdminClient().ListOrganizations(ctx)
+	if err != nil {
+		resp.Diagnostics.AddError("Error listing organizations", err.Error())
+		return
+	}
+
+	items := make([]organizationsItem, 0, len(orgs))
+	for _, org := range orgs {
+		metadata, diags := types.MapValueFrom(ctx, types.StringType, org.Metadata)
+		resp.Diagnostics.Append(diags...)
+		if org.Metadata == nil {
+			metadata = types.MapNull(types.StringType)
+		}
+		items = append(items, organizationsItem{ID: types.StringValue(org.ID), Name: types.StringValue(org.Name), Metadata: metadata})
+	}
+	organizations, diags := types.ListValueFrom(ctx, organizationsItemType, items)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &organizationsDataSourceModel{Organizations: organizations})...)
+}
+
 // --- langfuse_user ---
 
 func NewUserDataSource() datasource.DataSource { return &userDataSource{} }

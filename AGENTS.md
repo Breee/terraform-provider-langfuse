@@ -60,3 +60,77 @@ Additional rules:
   unit tests, and an acceptance test run against the local stack.
 - If the API cannot support part of the Terraform lifecycle (for example, no
   delete endpoint), state the limitation in the issue and in the resource docs.
+
+## Hard rules for releases
+
+Always follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Decide the bump from what users of the provider see, not from the size of the
+diff:
+
+| Bump | When | Examples |
+|---|---|---|
+| MAJOR | Existing configuration or state breaks, or behaviour changes in a way users must act on | removing or renaming a resource or attribute; making an optional attribute required; a plan that now shows replacement for unchanged configuration |
+| MINOR | New, backwards-compatible capability | a new resource or data source; a new optional attribute; an attribute that no longer forces replacement |
+| PATCH | Backwards-compatible fixes only | a crash or wrong error fixed; a refresh that now succeeds; docs-only changes |
+
+While the version is `0.x`, breaking changes and new features bump MINOR and
+fixes bump PATCH; the release notes must still mark breaking changes as
+**Breaking**. Never ship a breaking change or a new feature as a patch
+release, including from the automated weekly release.
+
+Every release has release notes, kept under `## [Unreleased]` in
+[`CHANGELOG.md`](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/))
+while the work is in progress and moved under the version heading when the tag
+is cut. Release notes:
+
+- Are written for provider users, not maintainers: what changed for them,
+  why it matters, and what they need to do.
+- Group entries under **Breaking**, **Added**, **Changed**, **Fixed**,
+  **Deprecated**, **Removed**, **Security**; omit empty groups.
+- Link the issue or pull request for every entry.
+- Include a short, working HCL example for every new resource, data source,
+  or attribute, and a before/after example plus migration steps (commands,
+  `moved`/`removed` blocks, `state` operations) for every breaking change.
+- Name resources and attributes exactly (`langfuse_organization_membership`,
+  `organization_public_key`), never vaguely ("membership improvements").
+- Never contain credentials, license keys, or internal hostnames.
+
+Example of a good entry:
+
+````markdown
+## [0.2.0] - 2026-12-08
+
+### Added
+
+- `langfuse_organizations` data source: lists every organization of the
+  instance with the provider's admin API key (#37).
+
+  ```hcl
+  data "langfuse_organizations" "all" {}
+
+  resource "langfuse_organization_api_key" "per_org" {
+    for_each        = toset([for o in data.langfuse_organizations.all.organizations : o.id])
+    organization_id = each.key
+  }
+  ```
+
+### Changed
+
+- `langfuse_organization_membership`: changing `organization_public_key` or
+  `organization_private_key` now updates memberships in place instead of
+  replacing them, so rotating the organization key no longer removes and
+  re-adds every member (#38).
+
+### Fixed
+
+- `langfuse_organization_membership`: when the stored organization key was
+  deleted in the Langfuse UI, every plan failed with
+  `401 Invalid credentials`. The membership is now removed from state with a
+  warning and recreated with the configured key on the next apply (#38,
+  caveat C11).
+- `langfuse_organization_membership`: existing members are matched by email
+  case-insensitively, so `Person@Example.com` no longer fails with a SCIM
+  conflict (#38).
+````
+
+A bad entry, for contrast: `- improve membership handling`.
