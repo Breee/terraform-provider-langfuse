@@ -102,6 +102,13 @@ func TestAccOrganizationMembershipRecoversFromDeletedKey(t *testing.T) {
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
+					func(*terraform.State) error {
+						client := langfuse.NewAdminClient(os.Getenv("LANGFUSE_HOST"), os.Getenv("LANGFUSE_ADMIN_KEY"))
+						if _, err := client.GetOrganizationApiKey(context.Background(), organizationID, deletedKeyID); err == nil {
+							return fmt.Errorf("organization key %s still exists; the recovery path was not exercised", deletedKeyID)
+						}
+						return nil
+					},
 					resource.TestCheckResourceAttr("langfuse_organization_membership.member", "role", "MEMBER"),
 					resource.TestCheckResourceAttrPair("langfuse_organization_membership.member", "organization_public_key", "langfuse_organization_api_key.second", "public_key"),
 				),
