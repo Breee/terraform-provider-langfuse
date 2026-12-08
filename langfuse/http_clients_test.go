@@ -345,3 +345,17 @@ func TestHTTPMetadataMapping(t *testing.T) {
 		}
 	}
 }
+
+func TestPayloadMarksUnauthorized(t *testing.T) {
+	if _, err := payload[struct{}](fakeStatusResponse(401), nil); !errors.Is(err, ErrUnauthorized) {
+		t.Fatalf("401 must match ErrUnauthorized, got %v", err)
+	}
+	if _, err := payload[struct{}](fakeStatusResponse(403), nil); errors.Is(err, ErrUnauthorized) {
+		t.Fatalf("403 must not match ErrUnauthorized, got %v", err)
+	}
+}
+
+type fakeStatusResponse int
+
+func (r fakeStatusResponse) StatusCode() int { return int(r) }
+func (r fakeStatusResponse) GetBody() []byte { return []byte(`{}`) }

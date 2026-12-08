@@ -3,12 +3,12 @@
 page_title: "langfuse_organization_membership Resource - Langfuse"
 subcategory: ""
 description: |-
-  Manage a user's role in a Langfuse organization using organization-scoped credentials. The resource uses SCIM to create a user when necessary, which requires Enterprise support. Destroy removes organization membership, not the user account. Changing email or organization credentials replaces the resource. Import format: user_id,organization_public_key,organization_private_key. Import credentials are stored in state. status and username are deprecated compatibility attributes because the API does not return them.
+  Manage a user's role in a Langfuse organization using organization-scoped credentials. The resource uses SCIM to create a user when necessary, which requires Enterprise support. Destroy removes organization membership, not the user account. Changing email replaces the resource; changing organization credentials updates it in place. If the stored credentials are rejected (401), for example because the API key was deleted, the membership is removed from state and recreated with the configured credentials on the next apply. Import format: user_id,organization_public_key,organization_private_key. Import credentials are stored in state. status and username are deprecated compatibility attributes because the API does not return them.
 ---
 
 # langfuse_organization_membership (Resource)
 
-Manage a user's role in a Langfuse organization using organization-scoped credentials. The resource uses SCIM to create a user when necessary, which requires Enterprise support. Destroy removes organization membership, not the user account. Changing email or organization credentials replaces the resource. Import format: user_id,organization_public_key,organization_private_key. Import credentials are stored in state. status and username are deprecated compatibility attributes because the API does not return them.
+Manage a user's role in a Langfuse organization using organization-scoped credentials. The resource uses SCIM to create a user when necessary, which requires Enterprise support. Destroy removes organization membership, not the user account. Changing email replaces the resource; changing organization credentials updates it in place. If the stored credentials are rejected (401), for example because the API key was deleted, the membership is removed from state and recreated with the configured credentials on the next apply. Import format: user_id,organization_public_key,organization_private_key. Import credentials are stored in state. status and username are deprecated compatibility attributes because the API does not return them.
 
 ## Example Usage
 
