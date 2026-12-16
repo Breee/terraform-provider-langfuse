@@ -8,6 +8,8 @@ import (
 )
 
 func TestAccLangfuseEvaluator(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 
 	config := func(name, attrs string) string {

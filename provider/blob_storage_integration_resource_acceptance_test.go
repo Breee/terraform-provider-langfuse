@@ -10,6 +10,8 @@ import (
 )
 
 func TestAccLangfuseBlobStorageIntegration(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 	const name = "langfuse_blob_storage_integration.export"
 

@@ -8,6 +8,8 @@ import (
 )
 
 func TestAccLangfuseScoreConfig(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 
 	config := func(numeric, categories string) string {

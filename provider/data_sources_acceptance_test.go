@@ -8,6 +8,8 @@ import (
 )
 
 func TestAccLangfuseDataSources(t *testing.T) {
+	t.Parallel()
+
 	config := testAccProjectScope(t) + `
 resource "langfuse_organization_membership" "member" {
   email                    = "acc-lookup-${langfuse_organization.scope.id}@example.com"

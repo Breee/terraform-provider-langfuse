@@ -10,6 +10,8 @@ import (
 )
 
 func TestAccLangfuseOrganizationLlmConnection(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t)
 	const openai = "langfuse_organization_llm_connection.openai"
 	const bedrock = "langfuse_organization_llm_connection.bedrock"

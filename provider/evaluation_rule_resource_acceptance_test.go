@@ -8,6 +8,8 @@ import (
 )
 
 func TestAccLangfuseEvaluationRule(t *testing.T) {
+	t.Parallel()
+
 	scope := testAccProjectScope(t) + `
 resource "langfuse_evaluator" "polite" {
   project_public_key = local.public_key
