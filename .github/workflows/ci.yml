@@ -120,7 +120,7 @@ jobs:
           LANGFUSE_EE_LICENSE_KEY: ${{ secrets.LANGFUSE_EE_LICENSE_KEY }}
       - name: Show Langfuse logs
         if: failure()
-        run: docker compose -f testdata/docker-compose.yml logs --tail 200
+        run: make test-logs
       - name: Teardown test environment
         if: always()
         run: make test-teardown

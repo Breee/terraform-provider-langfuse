@@ -1,4 +1,4 @@
-.PHONY: build install test testacc test-all test-prerequisites test-setup test-teardown generate generate-local generate-go generate-api check-generated update-openapi docs validate-docs
+.PHONY: build install test testacc test-all test-prerequisites test-setup test-logs test-teardown generate generate-local generate-go generate-api check-generated update-openapi docs validate-docs
 
 COMPOSE_PROJECT_NAME ?= terraform-provider-langfuse-acceptance
 export COMPOSE_PROJECT_NAME
@@ -36,6 +36,9 @@ test-prerequisites:
 test-setup: test-prerequisites
 	@echo "Starting Langfuse test environment..."
 	docker compose -f testdata/docker-compose.yml up -d --wait --wait-timeout 600
+
+test-logs:
+	docker compose -f testdata/docker-compose.yml logs --tail 200
 
 # Tear down test environment
 test-teardown:
