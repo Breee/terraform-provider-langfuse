@@ -1,7 +1,7 @@
 # Disposable local acceptance-test stack. Do not use these credentials elsewhere.
 services:
   postgres:
-    image: postgres:15-alpine
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
     cpus: 1
     mem_limit: 384m
     environment:
@@ -18,7 +18,7 @@ services:
 
   clickhouse:
     # Match the ClickHouse version in Langfuse's official Compose stack.
-    image: clickhouse/clickhouse-server:26.3.62.3
+    image: clickhouse/clickhouse-server:26.12.1.2964@sha256:09752fcff42ad5e71c0f1f4db2048557633225f81a0b55aa5cdd4b96937cbf45
     cpus: 1.5
     mem_limit: 1536m
     environment:
@@ -35,7 +35,7 @@ services:
       - clickhouse_data:/var/lib/clickhouse
 
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     cpus: 0.5
     mem_limit: 128m
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
@@ -46,7 +46,7 @@ services:
       retries: 10
 
   rustfs:
-    image: rustfs/rustfs:1.0.4
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
     cpus: 0.5
     mem_limit: 384m
     command: /data
@@ -63,7 +63,7 @@ services:
       - rustfs_data:/data
 
   rustfs-init:
-    image: amazon/aws-cli:2.39.6
+    image: amazon/aws-cli:2.44.5@sha256:ac9e777bb646806860458cb4f10d89301e3208f3c0e8d44dc20fc47af12d0835
     depends_on:
       rustfs:
         condition: service_healthy
