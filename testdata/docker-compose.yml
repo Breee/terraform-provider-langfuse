@@ -1,7 +1,7 @@
 # Disposable local acceptance-test stack. Do not use these credentials elsewhere.
 services:
   postgres:
-    image: postgres:15-alpine
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     cpus: 1
     mem_limit: 384m
     environment:
@@ -35,7 +35,7 @@ services:
       - clickhouse_data:/var/lib/clickhouse
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     cpus: 0.5
     mem_limit: 128m
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
